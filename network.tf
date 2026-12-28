@@ -70,6 +70,8 @@ resource "aws_eip" "nat" {
   tags   = { Name = "${var.project_name}-hub-nat-eip" }
 }
 
+#The EIP provides a stable public IPv4 address for outbound connections.
+
 resource "aws_nat_gateway" "hub" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.hub_public[local.availability_zones[0]].id
