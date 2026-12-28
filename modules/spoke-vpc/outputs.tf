@@ -6,6 +6,7 @@ output "vpc_id" {
 output "app_subnet_ids" {
   description = "Map of Availability Zone to private application subnet ID."
   value       = { for az, subnet in aws_subnet.app : az => subnet.id }
+  # Simple Expression: values(aws_subnet.app)[*].id
 }
 
 output "tgw_subnet_ids" {
