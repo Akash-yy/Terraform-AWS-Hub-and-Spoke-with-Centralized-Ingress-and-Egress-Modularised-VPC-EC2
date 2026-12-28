@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euxo pipefail
+
+dnf install -y python3
+systemctl enable --now amazon-ssm-agent
+install -d -o ec2-user -g ec2-user /opt/hub-spoke-web
+
+cat > /opt/hub-spoke-web/index.html <<'HTML'
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>${spoke_name}</title></head>
+<body>
+  <h1>Hello from ${spoke_name}</h1>
+  <p>Served by a private EC2 instance behind the centralized Hub ALB.</p>
+</body>
+</html>
+HTML
+
+# The ALB forwards /spoke2 and /spoke2/* to Spoke 2 without rewriting the
+# request path. Create a matching directory so the Python static server
+# serves the Spoke 2 page for the README's /spoke2/ test URL.
+if [[ "${spoke_name}" == "spoke2" ]]; then
+  install -d -o ec2-user -g ec2-user /opt/hub-spoke-web/spoke2
+  cp /opt/hub-spoke-web/index.html /opt/hub-spoke-web/spoke2/index.html
+  chown ec2-user:ec2-user /opt/hub-spoke-web/spoke2/index.html
+  chmod 0644 /opt/hub-spoke-web/spoke2/index.html
+fi
+
+chown ec2-user:ec2-user /opt/hub-spoke-web/index.html
+chmod 0644 /opt/hub-spoke-web/index.html
+
+cat > /etc/systemd/system/hub-spoke-web.service <<'UNIT'
+[Unit]
+Description=Hub and Spoke Terraform demo web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/opt/hub-spoke-web
+ExecStart=/usr/bin/python3 -m http.server ${application_port} --bind 0.0.0.0 --directory /opt/hub-spoke-web
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now hub-spoke-web.service

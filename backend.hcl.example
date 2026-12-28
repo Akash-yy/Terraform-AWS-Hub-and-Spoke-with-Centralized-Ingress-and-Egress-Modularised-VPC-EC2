@@ -1,0 +1,6 @@
+# Example only. scripts/bootstrap-backend.sh writes backend.hcl with your bucket name.
+bucket       = "REPLACE_WITH_YOUR_STATE_BUCKET"
+key          = "aws-hub-spoke-lab/terraform.tfstate"
+region       = "ap-south-1"
+encrypt      = true
+use_lockfile = true
