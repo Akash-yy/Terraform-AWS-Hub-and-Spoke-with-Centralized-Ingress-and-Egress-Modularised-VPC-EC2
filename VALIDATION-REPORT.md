@@ -23,9 +23,9 @@ This report records checks actually performed against this repository in the bui
 - User-data template was rendered for both `spoke1` and `spoke2`; `bash -n` passed for both rendered scripts.
 - Local HTTP simulation using the same directory layout returned the expected page for `/` and `/spoke2/`.
 
-## Not run
+## Env dependent Test
 
-The build environment did not have Terraform CLI, AWS CLI, AWS credentials, or working outbound DNS/network access for installing those CLIs. Therefore the following were **not** run:
+The following were **needs to be run on own individual system** run:
 
 - `terraform fmt -check -recursive`
 - `terraform init -backend-config=backend.hcl`
