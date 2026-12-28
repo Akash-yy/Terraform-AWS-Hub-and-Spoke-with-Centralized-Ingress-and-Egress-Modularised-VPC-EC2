@@ -17,7 +17,7 @@ variable "project_name" {
 variable "environment" {
   description = "Environment tag applied to supported resources."
   type        = string
-  default     = "lab"
+  default     = "DEV"
 }
 
 variable "hub_vpc_cidr" {
